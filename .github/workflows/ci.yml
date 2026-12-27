@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  foundry-and-slither:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Run Foundry Tests & Gas Report
+        run: forge test -vvv --gas-report
+      - name: Install Slither Static Analyzer
+        run: pip install slither-analyzer solc-select && solc-select install 0.8.24 && solc-select use 0.8.24
+      - name: Run Slither Security Audit
+        run: slither src/ --fail-high
